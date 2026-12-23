@@ -1,0 +1,48 @@
+-- Exercises and data from https://skoleni-sql.vercel.app/ Thank you very much for workshop.
+SELECT * 
+FROM ZAM
+
+SELECT *
+FROM ODDEL
+
+SELECT *
+FROM UKOLY
+
+-- Select employee's name, their dpt name and dpt superior
+SELECT ZAM.JMENO, ODD.NAZEV, ZAM2.JMENO AS BOSS
+FROM ZAM
+LEFT JOIN ODDEL AS ODD ON ODD.CIS_ODD = ZAM.CIS_ODD
+JOIN ZAM AS ZAM2 ON ZAM.NADR = ZAM2.OS_CIS
+
+-- Select employee and their direct superior 
+SELECT ZAM.JMENO, ZAM2.JMENO AS BOSS
+FROM ZAM
+JOIN ZAM AS ZAM2 ON ZAM.NADR = ZAM2.OS_CIS
+
+-- Select employee, their direct superior and dpt superior
+SELECT ZAM.JMENO, ZAM2.JMENO AS BOSS, ZAM3.JMENO AS DPT_BOSS
+FROM ZAM
+LEFT JOIN ZAM AS ZAM2 ON ZAM.NADR = ZAM2.OS_CIS
+JOIN ODDEL AS ODD ON ZAM.CIS_ODD = ODD.CIS_ODD 
+JOIN ZAM AS ZAM3 ON ODD.SEF = ZAM3.OS_CIS
+
+-- Number of engineers per department (display dpt, dpt superior)
+SELECT ODD.NAZEV, ZAM1.JMENO AS DPT_BOSS, COUNT(*) AS [TOTAL N. OF ENG]
+FROM ODDEL ODD 
+JOIN ZAM ZAM1 ON ODD.SEF = ZAM1.OS_CIS
+JOIN ZAM ZAM2 ON ODD.CIS_ODD = ZAM2.CIS_ODD
+WHERE ZAM2.TITUL = 'ING'
+GROUP BY ODD.NAZEV, ODD.CIS_ODD, ZAM1.JMENO
+
+-- Check if any employee has salary higher than his direct supervisor
+SELECT ZAM.JMENO, ZAM.PLAT, ZAM2.JMENO AS BOSS, ZAM2.PLAT AS [PLAT_BOSS] 
+FROM ZAM
+LEFT JOIN ZAM ZAM2 ON ZAM.NADR = ZAM2.OS_CIS
+WHERE ZAM.PLAT > ZAM2.PLAT
+
+-- Select dpt superior names and how many employees they have in their dpt
+SELECT ODD.NAZEV, ZAM.JMENO, COUNT(*) AS [EMPLOYEES]
+FROM ODDEL ODD
+JOIN ZAM ON ODD.SEF = ZAM.OS_CIS
+LEFT JOIN ZAM ZAM2 ON ODD.CIS_ODD = ZAM2.CIS_ODD
+GROUP BY ODD.NAZEV, ODD.CIS_ODD, ZAM.JMENO
